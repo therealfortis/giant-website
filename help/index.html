@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a12" />
+    <meta
+      name="description"
+      content="Browse Giant Discord bot commands for moderation, utilities, community tools, and server setup."
+    />
+    <title>Commands — Giant</title>
+    <link rel="icon" type="image/png" href="/giant-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=3" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Giant home">
+        <img src="/giant-logo.png" alt="" />
+        <span>giant<span class="brand-period">.</span></span>
+      </a>
+      <a class="button button-small button-outline" href="/dashboard/">Open dashboard</a>
+    </header>
+    <main class="document-main">
+      <div class="document-kicker">GIANT COMMANDS</div>
+      <h1>Command guide<span>.</span></h1>
+      <p class="document-intro">
+        Use slash commands from Discord's command picker or prefix commands with
+        <code>!</code>. Server configuration is managed in the
+        <a href="/dashboard/">Giant dashboard</a>.
+      </p>
+
+      <h2>Moderation</h2>
+      <ul>
+        <li><code>/kick</code> · <code>!kick</code> — Remove a member from the server.</li>
+        <li><code>/ban</code> · <code>!ban</code> — Ban a member.</li>
+        <li><code>/unban</code> · <code>!unban</code> — Unban a user.</li>
+        <li><code>/timeout</code> · <code>!timeout</code> — Timeout a member for a duration.</li>
+        <li><code>/purge</code> · <code>!purge</code> — Delete recent messages from this channel.</li>
+        <li><code>/purgeuser</code> · <code>!purgeuser</code> — Delete recent messages from a member.</li>
+        <li><code>/softban</code> — Ban and immediately unban a member, optionally deleting recent messages.</li>
+        <li><code>/slowmode</code> · <code>!slowmode</code> — Set or disable this channel's slowmode.</li>
+      </ul>
+
+      <h2>Community and utility</h2>
+      <ul>
+        <li><code>/giveaway</code> — Start a button-entry giveaway. The allowed host role is configured in the dashboard.</li>
+        <li><code>/poll</code> · <code>!poll</code> — Create a poll. Prefix polls support optional timed closure with <code>--hours</code>.</li>
+        <li><code>/remind</code> · <code>!remind</code> — Set a personal reminder, such as <code>!remind 30m Check the event signup</code>.</li>
+        <li><code>/timestamp</code> · <code>!timestamp</code> — Generate Discord timestamp formats from a date, time, and time zone.</li>
+        <li><code>/timezone</code> · <code>!timezone</code> — Convert a local time between IANA time zones.</li>
+        <li><code>/afk</code> · <code>!afk</code> — Mark yourself AFK until your next message.</li>
+        <li><code>!incident</code> — Update Giant's public incident status. Owner-only; prefix command only.</li>
+      </ul>
+
+      <h2>Information</h2>
+      <ul>
+        <li><code>/help</code> · <code>!help</code> — Get Giant's support details and this command guide.</li>
+        <li><code>/ping</code> · <code>!ping</code> — Check Giant's response latency.</li>
+        <li><code>/information</code> · <code>!information</code> — Show Giant, runtime, and system information.</li>
+        <li><code>/userinfo</code> · <code>!userinfo</code> — Show information about a user.</li>
+        <li><code>/avatar</code> · <code>!avatar</code> — View a user's avatar.</li>
+        <li><code>/roleinfo</code> — Show information about a server role.</li>
+        <li><code>/serverinfo</code> · <code>!serverinfo</code> — Show details about this server.</li>
+      </ul>
+
+      <h2>Configure Giant</h2>
+      <p>
+        Sign in with Discord at the <a href="/dashboard/">dashboard</a> to set up
+        security, welcome and goodbye messages, autoroles, giveaway access, and
+        private ticket panels. No configuration commands are required.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <a class="brand" href="/" aria-label="Giant home">
+        <img src="/giant-logo.png" alt="" />
+        <span>giant<span class="brand-period">.</span></span>
+      </a>
+      <nav class="footer-links" aria-label="Site links">
+        <a href="/dashboard/">Dashboard</a>
+        <a href="/status/">Service status</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/tos/">Terms of Use</a>
+        <a href="/privacy/">Privacy Policy</a>
+      </nav>
+    </footer>
+  </body>
+</html>

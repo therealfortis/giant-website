@@ -184,6 +184,187 @@
     return { field, select };
   };
 
+  const makeOptionSelect = (label, name, placeholderText) => {
+    const field = document.createElement("label");
+    field.className = "dashboard-message-field";
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    const select = document.createElement("select");
+    select.name = name;
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = placeholderText;
+    select.append(placeholder);
+    field.append(caption, select);
+    const setOptions = (options, selectedId = "") => {
+      select.replaceChildren(placeholder);
+      options.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name;
+        select.append(option);
+      });
+      select.value = selectedId;
+    };
+    return { field, select, setOptions };
+  };
+
+  const makeRoleSettingsFeature = (guild, feature, title) => {
+    const section = document.createElement("section");
+    section.className = "dashboard-message-settings";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const form = document.createElement("form");
+    form.className = "dashboard-security-form";
+    const roleControl = makeOptionSelect("Role", `${feature}Role`, "Disabled");
+    const message = document.createElement("p");
+    message.className = "dashboard-security-message";
+    message.setAttribute("role", "status");
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.className = "button button-outline dashboard-security-case-action";
+    saveButton.textContent = `Save ${title.toLowerCase()}`;
+    form.append(roleControl.field, message, saveButton);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      message.classList.remove("is-error");
+      message.textContent = `Saving ${title.toLowerCase()}...`;
+      try {
+        await requestBotApi({
+          guildId: guild.id,
+          action: "role_save",
+          feature,
+          roleId: roleControl.select.value,
+        });
+        message.textContent = `${title} saved to Giant.`;
+      } catch (error) {
+        message.textContent =
+          error instanceof Error ? error.message : `Could not save ${title.toLowerCase()}.`;
+        message.classList.add("is-error");
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+    section.append(heading, form);
+    return {
+      element: section,
+      setSettings: (roles, roleId) => roleControl.setOptions(roles, roleId),
+    };
+  };
+
+  const makeTicketSettings = (guild) => {
+    const section = document.createElement("section");
+    section.className = "dashboard-message-settings";
+    const heading = document.createElement("h3");
+    heading.textContent = "Tickets";
+    const description = document.createElement("p");
+    description.className = "dashboard-security-message";
+    description.textContent =
+      "Choose where the ticket panel appears, which category holds private tickets, and the staff role that can view them.";
+    const form = document.createElement("form");
+    form.className = "dashboard-security-form";
+    const enabled = makeToggle("Tickets enabled", "ticketsEnabled", false);
+    const enabledInput = enabled.querySelector("input");
+    const panelChannel = makeOptionSelect(
+      "Panel channel",
+      "ticketPanelChannel",
+      "Choose a text channel",
+    );
+    const category = makeOptionSelect(
+      "Ticket category",
+      "ticketCategory",
+      "Choose a category",
+    );
+    const staffRole = makeOptionSelect(
+      "Staff role",
+      "ticketStaffRole",
+      "Choose a role",
+    );
+    const titleLabel = document.createElement("label");
+    titleLabel.className = "dashboard-message-field";
+    const titleCaption = document.createElement("span");
+    titleCaption.textContent = "Panel title";
+    const titleInput = document.createElement("input");
+    titleInput.maxLength = 100;
+    titleInput.required = true;
+    titleLabel.append(titleCaption, titleInput);
+    const descriptionLabel = document.createElement("label");
+    descriptionLabel.className = "dashboard-message-field";
+    const descriptionCaption = document.createElement("span");
+    descriptionCaption.textContent = "Panel description";
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.maxLength = 1000;
+    descriptionInput.required = true;
+    descriptionInput.rows = 3;
+    descriptionLabel.append(descriptionCaption, descriptionInput);
+    const message = document.createElement("p");
+    message.className = "dashboard-security-message";
+    message.setAttribute("role", "status");
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.className = "button button-outline dashboard-security-case-action";
+    saveButton.textContent = "Save ticket settings";
+    form.append(
+      enabled,
+      panelChannel.field,
+      category.field,
+      staffRole.field,
+      titleLabel,
+      descriptionLabel,
+      message,
+      saveButton,
+    );
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      saveButton.disabled = true;
+      message.classList.remove("is-error");
+      message.textContent = "Saving ticket settings...";
+      try {
+        await requestBotApi({
+          guildId: guild.id,
+          action: "ticket_save",
+          tickets: {
+            enabled: enabledInput.checked,
+            panelChannelId: panelChannel.select.value,
+            categoryId: category.select.value,
+            staffRoleId: staffRole.select.value,
+            title: titleInput.value,
+            description: descriptionInput.value,
+          },
+        });
+        message.textContent = enabledInput.checked
+          ? "Ticket settings saved. The panel is available in the selected channel."
+          : "Tickets disabled.";
+      } catch (error) {
+        message.textContent =
+          error instanceof Error ? error.message : "Could not save ticket settings.";
+        message.classList.add("is-error");
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+    section.append(heading, description, form);
+    return {
+      element: section,
+      setSettings: (settings, channels, categories, roles) => {
+        panelChannel.setOptions(
+          channels.filter((channel) => channel.canSend).map((channel) => ({
+            id: channel.id,
+            name: `#${channel.name}`,
+          })),
+          settings.panelChannelId,
+        );
+        category.setOptions(categories, settings.categoryId);
+        staffRole.setOptions(roles, settings.staffRoleId);
+        enabledInput.checked = settings.enabled;
+        titleInput.value = settings.title;
+        descriptionInput.value = settings.description;
+      },
+    };
+  };
+
   const makeNumberField = (label, name, value, min, max, unit = "") => {
     const field = document.createElement("label");
     field.className = "dashboard-security-field";
@@ -391,6 +572,8 @@
       rules: { ...defaultSecuritySettings.rules },
     };
     let channelOptions = [];
+    let roleOptions = [];
+    let categoryOptions = [];
     const panel = document.createElement("div");
     panel.className = "dashboard-security-settings";
     const welcomeSettings = makeMessageSettingsFeature(
@@ -403,6 +586,17 @@
       "goodbye",
       "Goodbye messages",
     );
+    const autoroleSettings = makeRoleSettingsFeature(
+      guild,
+      "autorole",
+      "New member autorole",
+    );
+    const giveawaySettings = makeRoleSettingsFeature(
+      guild,
+      "giveaway",
+      "Giveaway host role",
+    );
+    const ticketSettings = makeTicketSettings(guild);
 
     const heading = document.createElement("div");
     heading.className = "dashboard-security-heading";
@@ -689,6 +883,9 @@
       cases,
       welcomeSettings.element,
       goodbyeSettings.element,
+      autoroleSettings.element,
+      giveawaySettings.element,
+      ticketSettings.element,
     );
 
     let settingsLoaded = false;
@@ -774,6 +971,29 @@
         goodbyeSettings.setSettings(
           result.messages.goodbye,
           Array.isArray(result.channels) ? result.channels : [],
+        );
+        roleOptions = Array.isArray(result.roles) ? result.roles : [];
+        autoroleSettings.setSettings(
+          roleOptions,
+          result.roleSettings?.autorole ?? "",
+        );
+        giveawaySettings.setSettings(
+          roleOptions,
+          result.roleSettings?.giveaway ?? "",
+        );
+        categoryOptions = Array.isArray(result.categories) ? result.categories : [];
+        ticketSettings.setSettings(
+          result.tickets ?? {
+            enabled: false,
+            panelChannelId: "",
+            categoryId: "",
+            staffRoleId: "",
+            title: "Contact the team",
+            description: "Press the button below to open a private support ticket.",
+          },
+          Array.isArray(result.channels) ? result.channels : [],
+          categoryOptions,
+          roleOptions,
         );
         settingsLoaded = true;
         formMessage.textContent = "Settings loaded from Giant.";
